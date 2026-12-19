@@ -2,11 +2,20 @@
 name: architect
 description: "Sketch types, signatures, and module structure before code, then stay in the loop while implementation fills in. Use for /architect, 'architect this', 'design this', or non-trivial work where jumping to code would lock in the wrong shape."
 disable-model-invocation: true
+allowed-tools: Bash(sh "${CLAUDE_PLUGIN_ROOT}/skills/preset/scripts/active.sh" *)
 ---
 
 # Architect
 
 Sketch types, function signatures, class shapes, and module boundaries with `not implemented` bodies and pseudocode. Synthesize across multiple model perspectives, then fill in code against the chosen sketch.
+
+## Role lines
+
+```!
+sh "${CLAUDE_PLUGIN_ROOT}/skills/preset/scripts/active.sh" "${CLAUDE_PLUGIN_DATA}" "${CLAUDE_SESSION_ID}"
+```
+
+If no role lines show above, use the ones already in this conversation or in your brief. If there are none, read `../preset/presets/normal.md`.
 
 ## Start
 
@@ -28,7 +37,7 @@ Skip Phase A only when the work is genuinely greenfield with no surrounding syst
 
 Run the **arena** skill with the design-sketch task and the Phase A grounding artifacts. Pass `references/runner-prompt.md` as each runner's prompt.
 
-Take the runners from the `architect runners` line (default `opus, fable`) in `~/.claude/shuhari/ki.md` (`$CLAUDE_CONFIG_DIR` replaces `~/.claude` when set), in place of the `arena runners` line. Alias and rejected entries follow the runner rules in the **arena** skill's Phase A.
+Take the runners from the `architect runners` line, in place of the `arena runners` line. Alias and rejected entries follow the runner rules in the **arena** skill's Phase A.
 
 Design it twice. Require at least two structurally distinct candidates before synthesis, even when the first looks sufficient. This is the **exhaust-the-design-space** principle skill made concrete. Whole-shape alternatives, not point fixes inside one shape.
 

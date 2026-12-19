@@ -2,6 +2,7 @@
 name: reflect
 description: Spawn three parallel review subagents over the active transcript, surface learnings, and route each to a concrete edit on an existing skill. Use when the user says reflect.
 disable-model-invocation: true
+allowed-tools: Bash(sh "${CLAUDE_PLUGIN_ROOT}/skills/preset/scripts/active.sh" *)
 ---
 
 # Reflect
@@ -9,6 +10,14 @@ disable-model-invocation: true
 Mine the current conversation for durable learnings, then route them into skill edits.
 
 Invoke when the user says "reflect" or "/reflect". Skip when the conversation is trivial, off-topic, or already covered by an existing skill the parent followed correctly. One-offs are not learnings.
+
+## Role lines
+
+```!
+sh "${CLAUDE_PLUGIN_ROOT}/skills/preset/scripts/active.sh" "${CLAUDE_PLUGIN_DATA}" "${CLAUDE_SESSION_ID}"
+```
+
+If no role lines show above, use the ones already in this conversation or in your brief. If there are none, read `../preset/presets/normal.md`.
 
 ## 1. Locate the active transcript
 
@@ -24,19 +33,17 @@ ls -t <project-dir>/*.jsonl <project-dir>/*/*.jsonl <project-dir>/*/subagents/*.
 
 One message, three `Agent` calls, `subagent_type: general-purpose`. Reviewers need MCP access to look up the tickets, chat threads, and observability traces the transcript references, and a read-only type such as `Explore` has no MCP tools.
 
-Each reviewer and the synthesizer name a role line in `~/.claude/shuhari/ki.md` (`$CLAUDE_CONFIG_DIR` replaces `~/.claude` when set) and a default. Set `model` and `effort` from that line or its default. Leave both unset when the value is `auto` or `inherit-parent`. If the Agent tool rejects the model or effort, use the default and say so. If it rejects the default, omit `model` and `effort` so the subagent runs on the parent model, and say so.
-
-| Lens | Role line | Default pair | Prompt template |
-|---|---|---|---|
-| Judgment | `reflect judgment, divergent` | `opus high` | `references/judgment-reviewer.md` |
-| Tooling | `reflect tooling` | `opus high` | `references/tooling-reviewer.md` |
-| Divergent | `reflect judgment, divergent` | `opus high` | `references/divergent-reviewer.md` |
+| Lens | Role line | Prompt template |
+|---|---|---|
+| Judgment | `reflect judgment, divergent` | `references/judgment-reviewer.md` |
+| Tooling | `reflect tooling` | `references/tooling-reviewer.md` |
+| Divergent | `reflect judgment, divergent` | `references/divergent-reviewer.md` |
 
 Pass each template verbatim, substituting the transcript path or digest where marked. Reviewers return findings in the `Agent` response body.
 
 ## 3. Synthesize
 
-One `Agent` call, `subagent_type: general-purpose`, `model` and `effort` from the `reflect synthesizer` line (default `opus xhigh`). It spot-verifies citations through MCP, and a read-only type such as `Explore` has no MCP tools. Pass `references/synthesizer.md` verbatim, with each reviewer's full output inlined where marked. It returns an Accepted / Rejected / Backlog list.
+One `Agent` call, `subagent_type: general-purpose`, `model` and `effort` from the `reflect synthesizer` line. It spot-verifies citations through MCP, and a read-only type such as `Explore` has no MCP tools. Pass `references/synthesizer.md` verbatim, with each reviewer's full output inlined where marked. It returns an Accepted / Rejected / Backlog list.
 
 ## 4. Structural enforcement check
 

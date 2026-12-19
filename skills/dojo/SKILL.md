@@ -4,11 +4,20 @@ description: The dojo way of working: concise, detailed responses, deliberate su
 disable-model-invocation: true
 icon: crown
 color: yellow
+allowed-tools: Bash(sh "${CLAUDE_PLUGIN_ROOT}/skills/preset/scripts/active.sh" *)
 ---
 
 # Dojo
 
-Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `dojo-agent` prompt.
+Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `dojo-agent` prompt. A subagent does not see the role lines below, so paste them into the brief of one that spawns its own subagents.
+
+## Role lines
+
+```!
+sh "${CLAUDE_PLUGIN_ROOT}/skills/preset/scripts/active.sh" "${CLAUDE_PLUGIN_DATA}" "${CLAUDE_SESSION_ID}"
+```
+
+If no role lines show above, use the ones already in this conversation or in your brief. If there are none, read `../preset/presets/normal.md`.
 
 ## Non-negotiables
 
@@ -93,17 +102,17 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Use `subagent_type: "dojo-agent"` for any subagent you spawn inside a playbook step** (code-writing delegates, ad-hoc helpers). The chat that receives `/dojo` runs the playbook. Never spawn a `dojo-agent` to run the playbook itself. Routed workflow skills (`how`, `why`, `interrogate`, `reflect`, `swarm`) set their own `subagent_type` for diverse-model review. Respect what the skill prescribes, don't override to `dojo-agent`.
 
-**Defaults for every `Agent` call.** background spawns (the default for the Agent tool, a steer or resume of a running agent too, because a foreground call holds your turn while other reports wait), a subagent type that keeps MCP tools (a read-only type such as `Explore` has none), file pointers not inlined context, explicit model and effort per role. Per-role lines in `~/.claude/shuhari/ki.md` (written by `/ki`; `$CLAUDE_CONFIG_DIR` replaces `~/.claude` when set) override the defaults below and the model and effort choices in the routed skills (`how`, `why`, `arena`, `swarm`, `architect`, `interrogate`, `reflect`). A role with no line keeps its default, and a role line of `inherit-parent` or `auto` runs that role on the parent chat model (omit the Agent `model` and `effort`). Pick the role by the job:
+**Defaults for every `Agent` call.** background spawns (the default for the Agent tool, a steer or resume of a running agent too, because a foreground call holds your turn while other reports wait), a subagent type that keeps MCP tools (a read-only type such as `Explore` has none), file pointers not inlined context, explicit model and effort per role. The **Role lines** section sets them, here and in every skill you open from this one. Pick the role by the job:
 
 - Code reads its playbook's line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`).
-- The hardest changes (cross-cutting design, gnarly concurrency, subtle algorithms) read the `hardest tasks` line (default `fable high`), whether the task needs judgment on vague intent or is a precisely specified sequence of steps to execute to the letter.
-- Trivial mechanical edits read the `mechanical edits` line (default `haiku max`).
-- Writing reads the `prose` line (default `opus xhigh`).
-- Review, verdicts, and triage read the `judgment` line (default `opus high`).
+- The hardest changes (cross-cutting design, gnarly concurrency, subtle algorithms) read the `hardest tasks` line, whether the task needs judgment on vague intent or is a precisely specified sequence of steps to execute to the letter.
+- Trivial mechanical edits read the `mechanical edits` line.
+- Writing reads the `prose` line.
+- Review, verdicts, and triage read the `judgment` line.
 - Reading and searching read the `how explorer` line, and verification reads the `swarm workers` line.
 - Any other helper takes the closest of these roles.
 
-**Use the role's pair.** Pass the role's model as the Agent tool's `model` (`fable`, `opus`, `sonnet`, or `haiku`) and its effort as `effort` (`low`, `medium`, `high`, `xhigh`, or `max`). Don't raise or lower the effort per job. When a job needs more or less than its role gives, use the role that fits. A panel role lists models. Each model in a panel, in a race or comparison arm, or in a review that must come from another model family runs at its effort on the `# panel effort` line (default `fable high`, `opus xhigh`, `sonnet xhigh`, `haiku max`). If the Agent tool rejects the model or effort, use the role's default. If it rejects that too, continue with the calling skill's fallback, or omit `model` and `effort` so the subagent runs on the parent model when there is none. Say so in both cases.
+**Use the role's pair.** Pass the role's model as the Agent tool's `model` (`fable`, `opus`, `sonnet`, or `haiku`) and its effort as `effort` (`low`, `medium`, `high`, `xhigh`, or `max`). Don't raise or lower the effort per job. When a job needs more or less than its role gives, use the role that fits. A panel role lists models. Each model in a panel, in a race or comparison arm, or in a review that must come from another model family runs at its effort on the `# panel effort` line.
 
 You own every subagent's work. Review the diff and write your own summary, don't pass through what it said. A second opinion is the same prompt against a different model. Agreement is high-signal.
 

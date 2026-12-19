@@ -2,13 +2,22 @@
 name: how
 description: "Use for \"how does X work\", code walkthroughs before changing something, and placement / ownership / layering questions (\"where should this live\", \"which package owns this\", \"is this the right layer\"). Explains subsystem architecture, runtime flow, onboarding mental models. Use why for motivation."
 disable-model-invocation: true
+allowed-tools: Bash(sh "${CLAUDE_PLUGIN_ROOT}/skills/preset/scripts/active.sh" *)
 ---
 
 # How
 
 Explore the codebase to answer "how does X work?" questions. Produce architectural explanations at the level of a senior engineer onboarding onto a subsystem, enough to build a working mental model, not so much that it reads like annotated source code.
 
-Every spawn is an Agent subagent with `subagent_type: Explore`, which is read-only. Explorers use the `how explorer` line (default `opus high`) in `~/.claude/shuhari/ki.md` (`$CLAUDE_CONFIG_DIR` replaces `~/.claude` when set), and every explainer uses the `how explainer` line (default `opus xhigh`). Set `model` and `effort` from that line or its default. Leave both unset when the value is `auto` or `inherit-parent`. If the Agent tool rejects the model or effort, use the default and say so. If it rejects the default, omit `model` and `effort` so the subagent runs on the parent model, and say so.
+Every spawn is an Agent subagent with `subagent_type: Explore`, which is read-only. Explorers use the `how explorer` line, and every explainer uses the `how explainer` line.
+
+## Role lines
+
+```!
+sh "${CLAUDE_PLUGIN_ROOT}/skills/preset/scripts/active.sh" "${CLAUDE_PLUGIN_DATA}" "${CLAUDE_SESSION_ID}"
+```
+
+If no role lines show above, use the ones already in this conversation or in your brief. If there are none, read `../preset/presets/normal.md`.
 
 ## 1. Assess complexity
 

@@ -7,7 +7,7 @@ Source: https://github.com/cursor/plugins/tree/main/pstack
 Copied from pstack and modified for Claude Code. Renamed paths list the original name.
 
 - `skills/dojo/` (from `skills/poteto-mode/`)
-- `skills/ki/` (from `skills/setup-pstack/`)
+- `skills/preset/` (from `skills/setup-pstack/`)
 - `skills/principle-*/`
 - `skills/architect/`, `skills/arena/`, `skills/benchmark-checklist/`, `skills/bro/`, `skills/correct/`, `skills/create-formal-verification-skill/`, `skills/create-verification-skill/`, `skills/figure-it-out/`, `skills/how/`, `skills/in-your-own-words/`, `skills/interrogate/`, `skills/ketchup/`, `skills/maintain-formal-verification-skill/`, `skills/maintain-verification-skill/`, `skills/no-comments/`, `skills/reflect/`, `skills/show-me-your-work/`, `skills/statechart/`, `skills/swarm/`, `skills/tdd/`, `skills/technical-writing/`, `skills/unslop/`, `skills/why/`
 - `agents/dojo-agent.md` (from `agents/poteto-agent.md`)
