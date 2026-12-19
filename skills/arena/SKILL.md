@@ -2,11 +2,20 @@
 name: arena
 description: "Spawn N parallel candidates at the same task, pick a base, graft the strongest parts of the losers into it. Use for /arena, 'arena this', 'throw it in the arena', or when one attempt at a non-trivial artifact would lock in the wrong shape."
 disable-model-invocation: true
+allowed-tools: Bash(sh "${CLAUDE_PLUGIN_ROOT}/skills/preset/scripts/active.sh" *)
 ---
 
 # Arena
 
 Open a todolist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
+
+## Role lines
+
+```!
+sh "${CLAUDE_PLUGIN_ROOT}/skills/preset/scripts/active.sh" "${CLAUDE_PLUGIN_DATA}" "${CLAUDE_SESSION_ID}"
+```
+
+If no role lines show above, use the ones already in this conversation or in your brief. If there are none, read `../preset/presets/normal.md`.
 
 ## Phase A: Frame
 
@@ -14,7 +23,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick the runners. Use the `arena runners` line (default `opus, fable`) in `~/.claude/shuhari/ki.md` (`$CLAUDE_CONFIG_DIR` replaces `~/.claude` when set). An `auto` or `inherit-parent` entry in this line means the parent model, so omit `model` and `effort` for it. Each model counts as its own family. If the Agent tool rejects a configured entry, drop the seat and say so. If dropped seats leave fewer than two runners, add runners until there are two, or one when the line has one entry. Run each added runner on a remaining runner's model, or omit `model` so it runs on the parent model when none remain, and say so. Spawn more runners when the arena covers multiple design directions. Use the same model N times when the work is generation-bound rather than judgment-sensitive. Run each runner at its model's effort on the `# panel effort` line, per the Subagents section of the **dojo** skill.
+3. Pick the runners. Use the `arena runners` line. An `auto` or `inherit-parent` entry in this line means the parent model, so omit `model` and `effort` for it. Each model counts as its own family. If the Agent tool rejects a configured entry, drop the seat and say so. If dropped seats leave fewer than two runners, add runners until there are two, or one when the line has one entry. Run each added runner on a remaining runner's model, or omit `model` so it runs on the parent model when none remain, and say so. Spawn more runners when the arena covers multiple design directions. Use the same model N times when the work is generation-bound rather than judgment-sensitive. Run each runner at its model's effort on the `# panel effort` line, per the Subagents section of the **dojo** skill.
 4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out
@@ -25,7 +34,7 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, choose one model from the `arena cross-judge pool` line (default `opus, fable`) in `~/.claude/shuhari/ki.md`. Spawn one read-only judge subagent (`subagent_type: Explore`). The judge never runs on the parent's model, as Phase A step 3 defines families. Try only the entries that differ from the parent's model, in pool order. An `auto` or `inherit-parent` entry is the parent model, so it never judges. If the Agent tool rejects an entry, move to the next entry. If no entry from another family runs, try the default pool's entries from another family the same way. If none of those runs, skip the judge, pick the base alone in Phase D, and say so. If you do not know the parent's model, try the pool's models in pool order and say that the family check did not run. The judge sees the rubric and the candidates by path label, scores each criterion, and recommends a base with rationale. It runs in parallel with your reading in Phase D. Don't spawn it while candidates are still writing.
+After all Phase B candidates complete, choose one model from the `arena cross-judge pool` line. Spawn one read-only judge subagent (`subagent_type: Explore`). The judge never runs on the parent's model, as Phase A step 3 defines families. Try only the entries that differ from the parent's model, in pool order. An `auto` or `inherit-parent` entry is the parent model, so it never judges. If the Agent tool rejects an entry, move to the next entry. If no entry from another family runs, skip the judge, pick the base alone in Phase D, and say so. If you do not know the parent's model, try the pool's models in pool order and say that the family check did not run. The judge sees the rubric and the candidates by path label, scores each criterion, and recommends a base with rationale. It runs in parallel with your reading in Phase D. Don't spawn it while candidates are still writing.
 
 ## Phase D: Pick a base
 

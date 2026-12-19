@@ -22,7 +22,15 @@ claude --plugin-dir ./shuhari
 ```
 
 skills are namespaced: `/dojo` is `/shuhari:dojo`.
-run `/shuhari:ki` once to choose which model and effort each role uses.
+
+every session starts on the `normal` preset. for a hard task, switch that session to `beast`, which gives feature and refactoring work more effort:
+
+```
+/shuhari:preset beast
+/shuhari:preset normal
+```
+
+to change the model or effort of a role, edit `skills/preset/presets/` in your own copy.
 
 ## license
 
