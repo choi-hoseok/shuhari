@@ -26,11 +26,59 @@ const HOW_TO_READ_MARKERS = [
 	RULE,
 ];
 const PERF_ITEMS = ["Metric.", "Probe.", "Baseline.", "Rule."];
+const NEEDS_BOX = ["Files.", "Build.", "You see.", "Verify, unit.", "Merge."];
+const VERIFY_BLOCKS = ["Verify, unit.", "Verify, live.", "Verify, perf."];
+const GATE_WORDS = ["screenshot", "video", "operator"];
+const LANES_TEXT = "Ten lanes on `<swarm workers model>` at the PR head";
+const EVIDENCE_APPENDIX = "Prototype evidence";
 const BOX = /^\s*- \[[ x]\] (.*)$/;
 
+// Prints every literal the checks below require, from the same constants, so a
+// plan written in another language keeps them without reading this script.
+const printRules = () => {
+	const list = (items) => items.map((item) => `    ${item}`);
+	console.log(
+		[
+			"Literal strings this checker requires. Keep them verbatim and translate everything else.",
+			"",
+			"# <title>, then an intro of under ten lines.",
+			"",
+			"## How to read this",
+			"  contains each of",
+			...list(HOW_TO_READ_MARKERS),
+			"",
+			"## Program checklist",
+			"  ### headings in this order, each starting with",
+			...list(PROGRAM_H3),
+			"  contains each of",
+			...list(PROGRAM_MARKERS),
+			"",
+			"## <one section per PR, any title>",
+			"  bold sub-blocks at line start, in this order",
+			...list(SUB_BLOCKS.map((name) => `**${name}**`)),
+			`  **${SUB_BLOCKS[0]}** names the dependency, or None, on the same line.`,
+			`  Each of these holds at least one "- [ ]" box. ${NEEDS_BOX.join(" ")}`,
+			`  Each of these opens, on the same line, with the rule sentence above. ${VERIFY_BLOCKS.join(" ")}`,
+			`  The Verify, live line also says ${LANES_TEXT}, with the model filled in.`,
+			"  Its boxes are ten lanes, each `- [ ] Lane <n>. <scenario> Save `<file>`. Pass when <predicate>.` for n from 1 to 10.",
+			`  The Verify, perf boxes start with these, in order. ${PERF_ITEMS.join(" ")}`,
+			`  Review gate is "None." with no boxes, or has boxes and mentions ${GATE_WORDS.join(", ")}.`,
+			"",
+			"## Close the program",
+			`  After it come only "## Appendix ..." sections. One title contains "${EVIDENCE_APPENDIX}".`,
+			"",
+			"Prose outside code has no long dash, no curly quote, and no mid-sentence colon.",
+		].join("\n"),
+	);
+};
+
 const file = process.argv[2];
+if (file === "--rules") {
+	printRules();
+	process.exit(0);
+}
 if (!file) {
-	console.error("Usage: node check-plan.mjs <plan.md>");
+	console.error("Usage: node check-plan.mjs <plan.md>\n       node check-plan.mjs --rules");
 	process.exit(2);
 }
 
@@ -144,18 +192,18 @@ for (const pr of prSections) {
 
 	const depends = block("Depends on.");
 	if (depends && depends.rest === "") fail(depends.n, `${pr.title}: Depends on names nothing`);
-	for (const name of ["Files.", "Build.", "You see.", "Verify, unit.", "Merge."]) {
+	for (const name of NEEDS_BOX) {
 		const b = block(name);
 		if (b && boxes(b.lines).length === 0) fail(b.n, `${pr.title}: ${name} has no box`);
 	}
-	for (const name of ["Verify, unit.", "Verify, live.", "Verify, perf."]) {
+	for (const name of VERIFY_BLOCKS) {
 		const b = block(name);
 		if (b && !b.rest.startsWith(RULE)) fail(b.n, `${pr.title}: ${name} does not open with the rule`);
 	}
 
 	const live = block("Verify, live.");
 	if (live) {
-		if (!LANES.test(live.rest)) fail(live.n, `${pr.title}: Verify, live lacks "Ten lanes on \`<swarm workers model>\` at the PR head" with the model filled in`);
+		if (!LANES.test(live.rest)) fail(live.n, `${pr.title}: Verify, live lacks "${LANES_TEXT}" with the model filled in`);
 		const lanes = boxes(live.lines).map((b) => ({ ...b, m: b.text.match(/^Lane (\d+)\. /) }));
 		const numbers = lanes.filter((b) => b.m).map((b) => Number(b.m[1])).sort((a, b) => a - b);
 		if (numbers.join(",") !== "1,2,3,4,5,6,7,8,9,10") fail(live.n, `${pr.title}: lanes are [${numbers.join(",")}], expected 1 to 10`);
@@ -180,7 +228,7 @@ for (const pr of prSections) {
 		} else {
 			const text = gate.lines.map((l) => l.text).join("\n");
 			if (gateBoxes.length === 0) fail(gate.n, `${pr.title}: Review gate has no box`);
-			for (const word of ["screenshot", "video", "operator"]) {
+			for (const word of GATE_WORDS) {
 				if (!text.includes(word)) fail(gate.n, `${pr.title}: Review gate lacks "${word}"`);
 			}
 		}
@@ -196,7 +244,7 @@ if (closeIndex !== -1) {
 	for (const s of tail) {
 		if (!s.title.startsWith("Appendix")) fail(s.n, `"## ${s.title}" after Close the program is not an appendix`);
 	}
-	if (!tail.some((s) => s.title.includes("Prototype evidence"))) fail(close.n, 'no "## Appendix ... Prototype evidence" section');
+	if (!tail.some((s) => s.title.includes(EVIDENCE_APPENDIX))) fail(close.n, `no "## Appendix ... ${EVIDENCE_APPENDIX}" section`);
 }
 
 for (const line of report) console.log(line);

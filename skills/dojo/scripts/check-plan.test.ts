@@ -63,6 +63,24 @@ const runPlan = (example: string, expectedExit: number) => {
 	}
 };
 
+test("--rules prints every literal the plan must keep", () => {
+	const result = spawnSync("node", [checker, "--rules"], { encoding: "utf8" });
+	expect(result.status).toBe(0);
+	for (const literal of [
+		rule,
+		"One box is one unit of work",
+		"Boot recipe",
+		"/loop 1h",
+		"**Verify, perf.**",
+		"Ten lanes on `<swarm workers model>` at the PR head",
+		"Pass when",
+		"Baseline.",
+		"operator",
+		"Prototype evidence",
+	])
+		expect(result.stdout).toContain(literal);
+});
+
 test("accepts ordinary, indented, and longer closing fences", () => {
 	for (const indent of ["", " ", "  ", "   "])
 		runPlan(`${indent}\`\`\`markdown\n## Example only\n${indent}\`\`\`\n`, 0);
