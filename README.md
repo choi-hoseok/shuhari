@@ -23,7 +23,7 @@ claude --plugin-dir ./shuhari
 
 skills are namespaced: `/dojo` is `/shuhari:dojo`.
 
-every session starts on the `normal` preset. for a hard task, switch that session to `beast`, which gives feature and refactoring work more effort:
+every session starts on the `normal` preset. for a hard task, switch that session to `beast`, which gives feature work, refactoring, and the hardest tasks more effort:
 
 ```
 /shuhari:preset beast
