@@ -2,24 +2,25 @@
 # A task role gives a model and an effort. Pass them as the Agent tool's `model` and `effort`. If the tool rejects them, omit both so the subagent runs on the parent chat model, and say so.
 # A panel role gives a list of models. Each one runs at its effort on the panel effort line.
 # `inherit-parent` or `auto` runs the role on the parent chat model (omit `model` and `effort`). Alias entries in a panel list still count toward its fan-out.
-# panel effort: fable high, opus xhigh, sonnet xhigh, haiku max
+# Efforts were picked on Opus 5.6 and Sonnet 5.6 (December 2026). Check them again when `opus` or `sonnet` moves to a new version.
+# panel effort: opus xhigh, sonnet xhigh
 feature, refactoring: opus xhigh
 bug-fix: opus xhigh
 perf-issue: opus xhigh
 hillclimb: opus xhigh
-hardest tasks: fable high
-prose: opus xhigh
+hardest tasks: opus max
+prose: opus high
 judgment: opus high
-mechanical edits: haiku max
-how explorer: opus high
-how explainer: opus xhigh
-why investigators: opus high
-why synthesizer: opus xhigh
+mechanical edits: sonnet low
+how explorer: opus low
+how explainer: opus high
+why investigators: opus low
+why synthesizer: opus high
 reflect tooling: opus high
 reflect judgment, divergent: opus high
-reflect synthesizer: opus xhigh
-swarm workers: opus high
-arena runners: opus, fable
-arena cross-judge pool: opus, fable
-architect runners: opus, fable
-interrogate reviewers: opus, fable, sonnet
+reflect synthesizer: opus high
+swarm workers: opus medium
+arena runners: opus, sonnet
+arena cross-judge pool: opus, sonnet
+architect runners: opus, sonnet
+interrogate reviewers: opus, sonnet
